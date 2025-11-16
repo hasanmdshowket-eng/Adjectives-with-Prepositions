@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 4 Quiz: Adjectives with Prepositions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #f4f7f9;
+            --container-bg: #ffffff;
+            --text-color: #333;
+            --primary-blue: #0d3b66;
+            --accent-teal: #34a89a;
+            --correct-green: #28a745;
+            --incorrect-red: #dc3545;
+            --hint-yellow: #fff3cd;
+            --hint-border: #ffeeba;
+            --border-color: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #quiz-container {
+            background-color: var(--container-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        #progress-bar-full {
+            width: 100%;
+            background-color: #eee;
+            height: 8px;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--accent-teal);
+            transition: width 0.3s ease;
+        }
+
+        .quiz-content {
+            padding: 40px;
+        }
+
+        #question-number {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent-teal);
+            margin-bottom: 10px;
+        }
+
+        #question-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        #options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            font-family: 'Lato', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            text-align: left;
+            background-color: var(--container-bg);
+            color: var(--primary-blue);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #f9f9f9;
+            border-color: var(--accent-teal);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .option-btn.correct {
+            background-color: #eaf6ec;
+            border-color: var(--correct-green);
+            color: var(--correct-green);
+        }
+
+        .option-btn.incorrect {
+            background-color: #fbebee;
+            border-color: var(--incorrect-red);
+            color: var(--incorrect-red);
+        }
+
+        #hint-container {
+            background-color: var(--hint-yellow);
+            border: 1px solid var(--hint-border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 25px;
+            font-size: 16px;
+            color: #856404;
+            display: none; /* Hidden by default */
+        }
+
+        #feedback-container {
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 25px;
+            font-size: 16px;
+            line-height: 1.6;
+            display: none; /* Hidden by default */
+        }
+
+        #feedback-container.correct {
+            background-color: #eaf6ec;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        #feedback-container.incorrect {
+            background-color: #fbebee;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 40px;
+            background-color: #f9fafb;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .nav-btn {
+            font-family: 'Lato', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        #hint-button {
+            background-color: #ffc107;
+            color: var(--text-color);
+        }
+
+        #hint-button:hover {
+            background-color: #e0a800;
+        }
+
+        #next-button {
+            background-color: var(--primary-blue);
+            color: #ffffff;
+            display: none; /* Hidden until answer is selected */
+        }
+
+        #next-button:hover {
+            background-color: #0a2d4d;
+        }
+
+        #results-container {
+            display: none; /* Hidden by default */
+            text-align: center;
+            padding: 40px;
+        }
+
+        #results-container h2 {
+            font-size: 32px;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+        }
+
+        #results-score {
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+
+        #results-score strong {
+            font-size: 28px;
+            color: var(--accent-teal);
+        }
+
+        #restart-button {
+            background-color: var(--accent-teal);
+            color: #ffffff;
+        }
+        #restart-button:hover {
+            background-color: #2a8a7e;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        <!-- Progress Bar -->
+        <div id="progress-bar-full">
+            <div id="progress-bar"></div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div class="quiz-content" id="quiz-content">
+            <div id="question-number"></div>
+            <div id="question-text"></div>
+            <div id="options-container"></div>
+            <div id="hint-container"></div>
+            <div id="feedback-container"></div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-container">
+            <h2>Quiz Complete!</h2>
+            <p id="results-score">Your score: <strong>0 / 0</strong></p>
+            <button class="nav-btn" id="restart-button">Restart Quiz</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="quiz-navigation" id="quiz-navigation">
+            <button class="nav-btn" id="hint-button">Show Hint</button>
+            <button class="nav-btn" id="next-button">Next Question</button>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // This JSON is taken directly from the quiz file you provided
+        const quizData = [
+            {"questionNumber":1,"question":"According to the foundational grammar rule (Slide 3), a preposition must always be followed by a noun or a ____.","hint":"Think about the two examples on Slide 3: 'the idea' (a noun) and 'organising' (a...?).","answerOptions":[{"text":"gerund (-ing verb)","isCorrect":true,"rationale":"This is correct. A preposition must be followed by an object, which can be a noun (e.g., 'the idea') or a gerund (e.g., 'organising')."},{"text":"an adjective","isCorrect":false,"rationale":"An adjective describes a noun; it doesn't follow a preposition as the object."},{"text":"an infinitive (to + verb)","isCorrect":false,"rationale":"This is a common mistake. An infinitive (like 'to organize') cannot be the object of a preposition."},{"text":"another preposition","isCorrect":false,"rationale":"A preposition introduces a phrase; it doesn't act as the object of another preposition."}]},
+            {"questionNumber":2,"question":"Which preposition is the 'go-to partner' for describing skills and abilities (Pattern 1)?","hint":"What preposition do you use when you say you are 'good ___ English'?","answerOptions":[{"text":"in","isCorrect":false,"rationale":"We use 'in' for involvement (like 'interested in'), not for skills."},{"text":"for","isCorrect":false,"rationale":"We use 'for' for purpose (like 'good for'), not for skills."},{"text":"at","isCorrect":true,"rationale":"This is the correct pattern. We say 'good at', 'bad at', or 'brilliant at' to describe a skill."},{"text":"with","isCorrect":false,"rationale":"While 'with' is a common preposition, it is not used with adjectives like 'good' or 'bad' to show skill."}]},
+            {"questionNumber":3,"question":"Which preposition do we use with adjectives like 'angry', 'excited', or 'worried' to explain what is *causing* the feeling (Pattern 2a)?","hint":"Think about the examples on Slide 9, like 'nervous ___ the presentation'.","answerOptions":[{"text":"of","isCorrect":false,"rationale":"'Of' is used for specific feelings like fear or pride, not general feelings like 'angry' or 'worried'."},{"text":"about","isCorrect":true,"rationale":"This is correct. 'About' links the feeling to the source, like being 'angry about the decision'."},{"text":"to","isCorrect":false,"rationale":"'To' is used for connections or behavior, not for the cause of a general feeling."},{"text":"at","isCorrect":false,"rationale":"'At' is used for skills, not for feelings."}]},
+            {"questionNumber":4,"question":"Adjectives related to fear (like 'afraid', 'scared') and the adjective 'proud' use which preposition (Pattern 2b)?","hint":"Remember the examples from Slides 13 and 14: 'scared ___ flying' and 'proud ___ your progress'.","answerOptions":[{"text":"about","isCorrect":false,"rationale":"'About' is for general feelings like 'worried' or 'happy', not for fear or pride."},{"text":"for","isCorrect":false,"rationale":"'For' is used to show purpose or reason, not fear or pride."},{"text":"to","isCorrect":false,"rationale":"'To' is used for connections or behavior, not fear or pride."},{"text":"of","isCorrect":true,"rationale":"This is correct. This pattern is for specific emotions: 'afraid of', 'scared of', and 'proud of'."}]},
+            {"questionNumber":5,"question":"Which preposition is used as a 'connector' to show relationships, links, or similarity (Pattern 3a)?","hint":"Which word fits this blank? 'This bag is similar ___ that one.'","answerOptions":[{"text":"to","isCorrect":true,"rationale":"This is correct. 'To' connects two things, as in 'married to', 'addicted to', or 'similar to'."},{"text":"with","isCorrect":false,"rationale":"This is a common confusion, but adjectives like 'married' or 'similar' always take 'to'."},{"text":"of","isCorrect":false,"rationale":"'Of' is used for feelings of fear/pride, not connections."},{"text":"in","isCorrect":false,"rationale":"'In' is used for involvement or interest, not for connections like 'similar'."}]},
+            {"questionNumber":6,"question":"When describing how a person behaves *towards* someone else (like 'friendly' or 'rude'), which preposition do we use (Pattern 3b)?","hint":"Look at the examples on Slide 18. The behavior is directed '___ me' or '___ the waitress'.","answerOptions":[{"text":"at","isCorrect":false,"rationale":"We might 'shout at' someone, but we are 'friendly' or 'rude' *to* them."},{"text":"with","isCorrect":false,"rationale":"We can be 'friendly with' someone (meaning you are friends), but the behavior *itself* is directed 'to' them."},{"text":"to","isCorrect":true,"rationale":"This is correct. 'To' shows the direction of the behavior: 'He was polite to everyone'."},{"text":"about","isCorrect":false,"rationale":"'About' tells us the *cause* of a feeling, not the *recipient* of a behavior."}]},
+            {"questionNumber":7,"question":"The preposition 'for' is used to show (Pattern 4):","hint":"Think about the phrase 'responsible ___ the financial side' from Slide 19.","answerOptions":[{"text":"Purpose or Reason","isCorrect":true,"rationale":"This is correct. For example, 'famous for its cheese' (reason) or 'good for you' (purpose/benefit)."},{"text":"Skill or Ability","isCorrect":false,"rationale":"This is incorrect. The preposition for skill is 'at'."},{"text":"Involvement or Interest","isCorrect":false,"rationale":"This is incorrect. The preposition for involvement is 'in'."},{"text":"Behavior towards others","isCorrect":false,"rationale":"This is incorrect. The preposition for behavior is 'to'."}]},
+            {"questionNumber":8,"question":"The preposition 'in' is used to show (Pattern 4):","hint":"Think about the phrase 'interested ___ the project' from Slide 19.","answerOptions":[{"text":"Purpose or Reason","isCorrect":false,"rationale":"This is incorrect. The preposition for purpose is 'for'."},{"text":"Involvement or Expertise","isCorrect":true,"rationale":"This is correct. For example, 'interested in the project' or 'experienced in design'."},{"text":"A connection or link","isCorrect":false,"rationale":"This is incorrect. The preposition for connections is 'to'."},{"text":"A level of skill","isCorrect":false,"rationale":"This is incorrect. The preposition for skill is 'at'. 'Experienced in' shows a field, while 'good at' shows a skill level."}]},
+            {"questionNumber":9,"question":"What is the difference between 'good at' and 'good for' (Slide 7 & 19)?","hint":"Think about these two sentences: 'Vegetables are ___ you.' 'She is ___ tennis.'","answerOptions":[{"text":"There is no difference; they mean the same thing.","isCorrect":false,"rationale":"This is incorrect. They have very different meanings."},{"text":"'good at' describes a skill, while 'good for' describes a benefit or purpose.","isCorrect":true,"rationale":"This is the correct distinction. 'He is good at chess' (skill). 'Milk is good for your bones' (benefit)."},{"text":"'good at' is for nouns, while 'good for' is for gerunds (-ing verbs).","isCorrect":false,"rationale":"This is incorrect. Both can be followed by nouns or gerunds, but their *meaning* is different."},{"text":"'good at' describes feelings, while 'good for' describes skills.","isCorrect":false,"rationale":"This is incorrect. 'good at' describes skills, not feelings."}]},
+            {"questionNumber":10,"question":"Which sentence follows the foundational grammar rule from Slide 3?","hint":"The rule says a preposition must be followed by a NOUN or a GERUND (-ing).","answerOptions":[{"text":"I am interested in to learn.","isCorrect":false,"rationale":"This is incorrect. 'to learn' is an infinitive, not a noun or a gerund."},{"text":"She is good at creative.","isCorrect":false,"rationale":"This is incorrect. 'creative' is an adjective, not a noun or a gerund."},{"text":"They are afraid of fly.","isCorrect":false,"rationale":"This is incorrect. 'fly' is a base verb, not a noun or a gerund."},{"text":"He is brilliant at data analysis.","isCorrect":true,"rationale":"This is correct. The preposition 'at' is followed by the noun phrase 'data analysis'."}]},
+            {"questionNumber":11,"question":"Fill in the blank: I'm not very good ___ drawing.","hint":"Is 'drawing' a skill? Which preposition do we use for skills?","answerOptions":[{"text":"at","isCorrect":true,"rationale":"This is correct. 'Drawing' is a skill, so we use the 'good at' pattern."},{"text":"in","isCorrect":false,"rationale":"'in' is for interest, not skill. You would be 'interested in' drawing."},{"text":"for","isCorrect":false,"rationale":"'for' is for purpose. 'Drawing is good for creativity', but you are 'good at' drawing."},{"text":"of","isCorrect":false,"rationale":"'of' is for fear/pride. You might be 'afraid of' something, but you are 'good at' a skill."}]},
+            {"questionNumber":12,"question":"Fill in the blank: She is brilliant ___ data analysis.","hint":"The word 'brilliant' describes a high level of skill.","answerOptions":[{"text":"about","isCorrect":false,"rationale":"'about' is for feelings. She might be 'excited about' data analysis, but she is 'brilliant at' it."},{"text":"to","isCorrect":false,"rationale":"'to' is for connections. This doesn't fit the sentence."},{"text":"at","isCorrect":true,"rationale":"This is correct. 'Brilliant' is an adjective describing skill, so it follows Pattern 1."},{"text":"in","isCorrect":false,"rationale":"You can be 'experienced in' data analysis, but you are 'brilliant at' it."}]},
+            {"questionNumber":13,"question":"Fill in the blank: I'm angry ___ the decision.","hint":"'Angry' is a general feeling. Which preposition connects a feeling to its cause?","answerOptions":[{"text":"at","isCorrect":false,"rationale":"'at' is for skills. You can be 'angry at' a person, but you are 'angry about' a situation or thing."},{"text":"of","isCorrect":false,"rationale":"'of' is for fear/pride. This does not fit."},{"text":"to","isCorrect":false,"rationale":"'to' is for connections or behavior. This does not fit."},{"text":"about","isCorrect":true,"rationale":"This is correct. 'Angry' is a general feeling, and 'the decision' is the cause (Pattern 2a)."}]},
+            {"questionNumber":14,"question":"Fill in the blank: He's nervous ___ the presentation.","hint":"This is an example of Pattern 2a: a general feeling caused by something.","answerOptions":[{"text":"about","isCorrect":true,"rationale":"This is correct. 'Nervous' is a general feeling, and 'the presentation' is the cause (Pattern 2a)."},{"text":"at","isCorrect":false,"rationale":"He might be 'bad at' presentations (a skill), but he is 'nervous about' this specific one (a feeling)."},{"text":"in","isCorrect":false,"rationale":"'in' does not fit with the adjective 'nervous'."},{"text":"of","isCorrect":false,"rationale":"'of' is usually for fear. While related, 'nervous' strongly pairs with 'about' in this context."}]},
+            {"questionNumber":15,"question":"Fill in the blank: He's scared ___ flying.","hint":"The adjective 'scared' is related to fear. Which preposition follows adjectives of fear?","answerOptions":[{"text":"about","isCorrect":false,"rationale":"'about' is for general feelings. 'Scared' is a specific feeling of fear, which uses a different preposition."},{"text":"at","isCorrect":false,"rationale":"'at' is for skills, not fear."},{"text":"of","isCorrect":true,"rationale":"This is correct. 'Scared' is an adjective of fear, which follows Pattern 2b."},{"text":"to","isCorrect":false,"rationale":"'to' is for connections, not fear."}]},
+            {"questionNumber":16,"question":"Fill in the blank: You should be proud ___ your progress.","hint":"This adjective is the other one, besides fear, that uses Pattern 2b.","answerOptions":[{"text":"for","isCorrect":false,"rationale":"'for' shows purpose. This does not fit."},{"text":"of","isCorrect":true,"rationale":"This is correct. Like 'afraid' and 'scared', 'proud' also uses the preposition 'of' (Pattern 2b)."},{"text":"about","isCorrect":false,"rationale":"You might be 'happy about' your progress, but the adjective 'proud' always pairs with 'of'."},{"text":"at","isCorrect":false,"rationale":"'at' is for skills, not the feeling of pride."}]},
+            {"questionNumber":17,"question":"Fill in the blank: He's married ___ the director.","hint":"Which preposition is used to show a connection between two people?","answerOptions":[{"text":"with","isCorrect":false,"rationale":"This is a very common mistake in English. The adjective 'married' always connects with 'to'."},{"text":"to","isCorrect":true,"rationale":"This is correct. 'Married to' shows a relationship or connection (Pattern 3a)."},{"text":"about","isCorrect":false,"rationale":"'about' is for feelings, not relationships."},{"text":"at","isCorrect":false,"rationale":"'at' is for skills, not relationships."}]},
+            {"questionNumber":18,"question":"Fill in the blank: It's similar ___ the old one.","hint":"This is another example of Pattern 3a, which connects or links two things.","answerOptions":[{"text":"to","isCorrect":true,"rationale":"This is correct. 'Similar to' is a connection or comparison (Pattern 3a)."},{"text":"with","isCorrect":false,"rationale":"This is incorrect. The adjective 'similar' always connects with 'to'."},{"text":"as","isCorrect":false,"rationale":"We say 'the same as', but 'similar *to*'."},{"text":"of","isCorrect":false,"rationale":"'of' is for fear/pride, not similarity."}]},
+            {"questionNumber":19,"question":"Fill in the blank: He is always polite ___ everyone.","hint":"Which preposition shows the *direction* of a behavior (Pattern 3b)?","answerOptions":[{"text":"with","isCorrect":false,"rationale":"We can 'speak with' everyone, but the behavior 'polite' is directed *to* everyone."},{"text":"about","isCorrect":false,"rationale":"He might be 'polite about' a topic, but he is 'polite to' a person."},{"text":"at","isCorrect":false,"rationale":"'at' is for skills, not behavior towards others."},{"text":"to","isCorrect":true,"rationale":"This is correct. 'Polite' is a behavior directed *towards* someone (Pattern 3b)."}]},
+            {"questionNumber":20,"question":"Fill in the blank: She was very rude ___ the waitress.","hint":"This is another example of Pattern 3b, describing behavior towards others.","answerOptions":[{"text":"to","isCorrect":true,"rationale":"This is correct. 'Rude' is a behavior directed *towards* the waitress (Pattern 3b)."},{"text":"with","isCorrect":false,"rationale":"This is incorrect. The adjective 'rude' pairs with 'to' to show who received the behavior."},{"text":"at","isCorrect":false,"rationale":"We might 'yell at' the waitress, but the adjective 'rude' pairs with 'to'."},{"text":"for","isCorrect":false,"rationale":"'for' would explain the *reason* she was rude, not who she was rude to."}]},
+            {"questionNumber":21,"question":"Fill in the blank: He is responsible ___ the financial side.","hint":"Which preposition from Pattern 4 is used to assign a reason or responsibility?","answerOptions":[{"text":"in","isCorrect":false,"rationale":"'in' is for involvement. He might be 'involved in' finance, but he is 'responsible for' it."},{"text":"for","isCorrect":true,"rationale":"This is correct. 'Responsible for' shows his purpose or duty (Pattern 4)."},{"text":"at","isCorrect":false,"rationale":"'at' is for skill. He might be 'good at' finance, but he is 'responsible for' it."},{"text":"of","isCorrect":false,"rationale":"'of' does not fit with the adjective 'responsible'."}]},
+            {"questionNumber":22,"question":"Fill in the blank: This region is famous ___ its cheese.","hint":"This is another example from Pattern 4, explaining the *reason* for something.","answerOptions":[{"text":"about","isCorrect":false,"rationale":"'about' is for feelings. People might be 'happy about' the cheese, but the region is 'famous for' it."},{"text":"of","isCorrect":false,"rationale":"'of' does not fit with the adjective 'famous'."},{"text":"for","isCorrect":true,"rationale":"This is correct. 'For' explains the *reason* for the fame (Pattern 4)."},{"text":"at","isCorrect":false,"rationale":"'at' is for skills. The region isn't 'good at' cheese, it is 'famous for' it."}]},
+            {"questionNumber":23,"question":"Fill in the blank: I'm interested ___ the project.","hint":"Which preposition from Pattern 4 is used to show involvement or expertise?","answerOptions":[{"text":"in","isCorrect":true,"rationale":"This is correct. 'Interested in' shows involvement or interest (Pattern 4)."},{"text":"about","isCorrect":false,"rationale":"You might be 'excited about' the project, but you are 'interested in' it."},{"text":"at","isCorrect":false,"rationale":"'at' is for skills, not interest."},{"text":"on","isCorrect":false,"rationale":"We can 'work on' a project, but we are 'interested in' it."}]},
+            {"questionNumber":24,"question":"Fill in the blank: She is experienced ___ design.","hint":"This is another example from Pattern 4, showing involvement in a field.","answerOptions":[{"text":"at","isCorrect":false,"rationale":"She is 'good at' design (skill), but she is 'experienced in' design (field of expertise)."},{"text":"for","isCorrect":false,"rationale":"'for' is for purpose, not expertise."},{"text":"about","isCorrect":false,"rationale":"'about' is for feelings, not expertise."},{"text":"in","isCorrect":true,"rationale":"This is correct. 'Experienced in' shows the field of her expertise (Pattern 4)."}]},
+            {"questionNumber":25,"question":"Which sentence is correct? (This question analyzes 'at' vs. 'for')","hint":"Remember, 'at' is for SKILL and 'for' is for BENEFIT/PURPOSE.","answerOptions":[{"text":"He is good for playing the piano.","isCorrect":false,"rationale":"This is incorrect. 'Playing the piano' is a skill, so it should use 'at'."},{"text":"He is good at playing the piano.","isCorrect":true,"rationale":"This is correct. 'good at' is used to describe a skill."},{"text":"Exercise is good at your health.","isCorrect":false,"rationale":"This is incorrect. 'Your health' is a benefit or purpose, so it should use 'for'."},{"text":"Exercise is good to your health.","isCorrect":false,"rationale":"This is incorrect. 'good for' is the correct phrase for describing a benefit."}]}
+        ];
+
+        // --- QUIZ LOGIC ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answerSelected = false;
+
+        // Get DOM Elements
+        const progressBar = document.getElementById('progress-bar');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const hintContainerEl = document.getElementById('hint-container');
+        const feedbackContainerEl = document.getElementById('feedback-container');
+        const hintButton = document.getElementById('hint-button');
+        const nextButton = document.getElementById('next-button');
+        
+        const quizContentEl = document.getElementById('quiz-content');
+        const quizNavigationEl = document.getElementById('quiz-navigation');
+        const resultsContainerEl = document.getElementById('results-container');
+        const resultsScoreEl = document.getElementById('results-score');
+        const restartButton = document.getElementById('restart-button');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultsContainerEl.style.display = 'none';
+            quizContentEl.style.display = 'block';
+            quizNavigationEl.style.display = 'flex';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answerSelected = false;
+            const question = quizData[currentQuestionIndex];
+
+            // Update Progress Bar
+            const progressPercent = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Reset UI
+            questionNumberEl.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            questionTextEl.innerHTML = question.question; // Use innerHTML to render italics
+            optionsContainerEl.innerHTML = '';
+            hintContainerEl.style.display = 'none';
+            hintContainerEl.textContent = question.hint;
+            feedbackContainerEl.style.display = 'none';
+            nextButton.style.display = 'none';
+            hintButton.style.display = 'block';
+
+            // Create option buttons
+            question.answerOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => selectAnswer(button, option));
+                optionsContainerEl.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedButton, option) {
+            if (answerSelected) return; // Prevent multiple selections
+            answerSelected = true;
+
+            // Disable all buttons
+            Array.from(optionsContainerEl.children).forEach(btn => {
+                btn.disabled = true;
+            });
+
+            // Show feedback
+            feedbackContainerEl.innerHTML = option.rationale;
+            feedbackContainerEl.style.display = 'block';
+            hintButton.style.display = 'none';
+
+            if (option.isCorrect) {
+                score++;
+                selectedButton.classList.add('correct');
+                feedbackContainerEl.classList.add('correct');
+                feedbackContainerEl.classList.remove('incorrect');
+            } else {
+                selectedButton.classList.add('incorrect');
+                feedbackContainerEl.classList.add('incorrect');
+                feedbackContainerEl.classList.remove('correct');
+
+                // Highlight the correct answer
+                const correctOption = quizData[currentQuestionIndex].answerOptions.findIndex(opt => opt.isCorrect);
+                optionsContainerEl.children[correctOption].classList.add('correct');
+            }
+
+            // Show 'Next' or 'Finish' button
+            if (currentQuestionIndex < quizData.length - 1) {
+                nextButton.textContent = 'Next Question';
+            } else {
+                nextButton.textContent = 'Finish Quiz';
+            }
+            nextButton.style.display = 'block';
+        }
+
+        function showHint() {
+            hintContainerEl.style.display = 'block';
+            hintButton.style.display = 'none';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            // Update progress bar to 100%
+            progressBar.style.width = `100%`;
+
+            // Hide quiz, show results
+            quizContentEl.style.display = 'none';
+            quizNavigationEl.style.display = 'none';
+            resultsContainerEl.style.display = 'block';
+            resultsScoreEl.innerHTML = `Your score: <strong>${score} / ${quizData.length}</strong>`;
+        }
+
+        // Event Listeners
+        hintButton.addEventListener('click', showHint);
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', startQuiz);
+
+        // Initial Load
+        startQuiz();
+    </script>
+</body>
+</html>
